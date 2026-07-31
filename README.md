@@ -295,3 +295,7 @@ This is a known upstream packaging defect, tracked at [microsoft/vscode-python#2
     ```
 
 - **Verify the fix:** reload the window, then check the `Ruff` output channel. A working startup logs `Found Ruff <version> at .../.venv/bin/ruff`; a stuck one stops at `Using Python Environments extension for Python environment detection`.
+
+## Section 6. Terraform Static Analysis Exemptions
+
+The `iac-terraform` component supplies a `checkov_skip` list that exempts `CKV_TF_1`. This check requires the module `source` argument to include a commit hash. The `project-baseline` module is instead consumed from the GitLab Terraform Module Registry, where the revision is pinned by a separate `version` argument. Since a published registry version is immutable, the mutable-reference risk addressed by `CKV_TF_1` does not apply to this source form.

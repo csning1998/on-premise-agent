@@ -27,7 +27,7 @@
 
 ### Verification
 
-- [ ] **Lint**: Verify node status (e.g., `vault operator raft list-peers`).
-- [ ] **Syntax**: Verify high availability behavior.
-- [ ] **Runtime**: Verify connectivity via Load Balancer/VIP.
-- [ ] **Idempotency**: Verify repeated execution does not corrupt state.
+- [ ] **Lint**: Static analysis and formatting checks pass without errors.
+- [ ] **Syntax**: The project builds without errors under the pinned Python interpreter.
+- [ ] **Runtime**: The agent service starts and completes a representative query end-to-end.
+- [ ] **Idempotency**: Repeated execution does not corrupt persisted state.

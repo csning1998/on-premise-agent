@@ -1,25 +1,14 @@
 ---
 services:
-  gitlab-runner:
-    image: docker.io/gitlab/gitlab-runner:v19.1.1
-    container_name: gitlab-runner-on-premise-agent
-    network_mode: "host"
-    restart: always
-    security_opt:
-      - label=disable
-    volumes:
-      - ./runner-config:/etc/gitlab-runner:z
-      - /run/user/${HOST_UID}/podman/podman.sock:/run/podman/podman.sock:z
-
   vault:
     image: docker.io/hashicorp/vault:2.0
     container_name: vault-server
     entrypoint: "vault"
     command: server -config=/opt/vault/vault.hcl
     volumes:
-      - ./vault/vault.hcl:/opt/vault/vault.hcl:z
-      - ./vault/data:/opt/vault/data:z
-      - ./vault/tls:/opt/vault/tls:z
+      - ./vault/vault.hcl:/opt/vault/vault.hcl
+      - ./vault/data:/opt/vault/data
+      - ./vault/tls:/opt/vault/tls
     user: "${HOST_UID}:${HOST_GID}"
     cap_add:
       - IPC_LOCK
@@ -47,7 +36,7 @@ services:
     networks:
       - rag-network
     volumes:
-      - ./ollama_data:/root/.ollama:Z,U # Note: ,U flag is required for Rootless Podman
+      - ./ollama_data:/root/.ollama:U # Note: ,U flag is required for Rootless Podman
     devices:
       - nvidia.com/gpu=all
     restart: unless-stopped
@@ -64,7 +53,7 @@ services:
     networks:
       - rag-network
     volumes:
-      - ./open-webui_data:/app/backend/data:Z,U
+      - ./open-webui_data:/app/backend/data:U
     environment:
       - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
 
@@ -116,7 +105,7 @@ services:
     networks:
       - rag-network
     volumes:
-      - ./searxng_data:/etc/searxng:Z,ro
+      - ./searxng_data:/etc/searxng:ro
     environment:
       - SEARXNG_LIMITER=false
       - SEARXNG_BASE_URL=${SEARXNG_BASE_URL}
@@ -130,7 +119,7 @@ services:
     networks:
       - rag-network
     volumes:
-      - ./pipelines:/app/pipelines:Z,U
+      - ./pipelines:/app/pipelines:U
     environment:
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL}
       - SEARXNG_BASE_URL=${SEARXNG_BASE_URL}
@@ -150,11 +139,11 @@ services:
     networks:
       - rag-network
     volumes:
-      - ./openclaw/config:/home/node/.openclaw:z
-      - ./openclaw_data/gateway-state:/home/node/.openclaw-state:z
-      - ./openclaw_data/workspace:/home/node/.openclaw/workspace:z
-      - ./openclaw_data/auth-profile-secrets:/home/node/.config/openclaw:z
-      - ./openclaw/plugins:/home/node/plugins:z
+      - ./openclaw/config:/home/node/.openclaw
+      - ./openclaw_data/gateway-state:/home/node/.openclaw-state
+      - ./openclaw_data/workspace:/home/node/.openclaw/workspace
+      - ./openclaw_data/auth-profile-secrets:/home/node/.config/openclaw
+      - ./openclaw/plugins:/home/node/plugins
     environment:
       - OPENCLAW_STATE_DIR=/home/node/.openclaw-state
       - OPENCLAW_CONFIG_PATH=/home/node/.openclaw/openclaw.json
@@ -172,11 +161,11 @@ services:
     user: "${HOST_UID}:${HOST_GID}"
     userns_mode: keep-id
     volumes:
-      - ./openclaw/config:/home/node/.openclaw:z
-      - ./openclaw_data/gateway-state:/home/node/.openclaw-state:z
-      - ./openclaw_data/workspace:/home/node/.openclaw/workspace:z
-      - ./openclaw_data/auth-profile-secrets:/home/node/.config/openclaw:z
-      - ./openclaw/plugins:/home/node/plugins:z
+      - ./openclaw/config:/home/node/.openclaw
+      - ./openclaw_data/gateway-state:/home/node/.openclaw-state
+      - ./openclaw_data/workspace:/home/node/.openclaw/workspace
+      - ./openclaw_data/auth-profile-secrets:/home/node/.config/openclaw
+      - ./openclaw/plugins:/home/node/plugins
     environment:
       - OPENCLAW_STATE_DIR=/home/node/.openclaw-state
       - OPENCLAW_CONFIG_PATH=/home/node/.openclaw/openclaw.json
