@@ -7,10 +7,9 @@ terraform {
       version = "19.2.0"
     }
   }
+  # State and lock URLs are supplied via TF_HTTP_ADDRESS, TF_HTTP_LOCK_ADDRESS,
+  # and TF_HTTP_UNLOCK_ADDRESS to avoid hardcoding the GitLab project ID in HCL.
   backend "http" {
-    address        = "https://gitlab.com/api/v4/projects/83830958/terraform/state/90-meta-gitlab"
-    lock_address   = "https://gitlab.com/api/v4/projects/83830958/terraform/state/90-meta-gitlab/lock"
-    unlock_address = "https://gitlab.com/api/v4/projects/83830958/terraform/state/90-meta-gitlab/lock"
     lock_method    = "POST"
     unlock_method  = "DELETE"
     retry_wait_min = 5

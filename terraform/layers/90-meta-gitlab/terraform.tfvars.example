@@ -1,12 +1,7 @@
 
-gitlab_token = "<YOUR_GITLAB_PERSONAL_ACCESS_TOKEN>"
+gitlab_token                = "<YOUR_GITLAB_PERSONAL_ACCESS_TOKEN>"
+gitlab_terraform_state_base = "<PARENT_GROUP_GOVERNANCE_STATE_BASE_URL>"
 
 visibility = "public"
-
-baseline_module_source  = "<BASELINE_MODULE_SOURCE>"
-baseline_module_version = "<BASELINE_MODULE_VERSION>"
-
-runner_description = "local-podman-runner"
-runner_tag_list    = ["podman", "local"]
 
 repository_description = "Targeting an On-Premise Implementation of a Gemini Ultra-level Deep Think RAG / Agent."

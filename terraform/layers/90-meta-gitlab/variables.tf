@@ -27,14 +27,12 @@ variable "gitlab_token" {
   sensitive   = true
 }
 
-variable "baseline_module_source" {
-  description = "Source address of the project-baseline module in the GitLab Terraform Module Registry."
+variable "gitlab_terraform_state_base" {
+  description = "Specifies the GitLab Terraform state API URL of parent-group-governance hosting group-topology, without a trailing slash."
   type        = string
-  const       = true
-}
 
-variable "baseline_module_version" {
-  description = "Version constraint applied to the project-baseline module fetched from the GitLab Terraform Module Registry."
-  type        = string
-  const       = true
+  validation {
+    condition     = can(regex("^https://[^/]+/.+/projects/[0-9]+/terraform/state$", var.gitlab_terraform_state_base))
+    error_message = "gitlab_terraform_state_base must match https://<host>/<api path>/projects/<project ID>/terraform/state."
+  }
 }

@@ -1,21 +1,43 @@
 #!/bin/sh
-# Validates local commit messages against the conventional commit specification using the
-# shared reviewer container image, eliminating local Node.js dependency requirements.
-# Activation command: git config core.hooksPath .githooks
+# Validates commit messages against Conventional Commits via stdin without bind mounts or SELinux relabeling.
+# Activation: git config core.hooksPath .githooks
 
-set -e
+set -eu
 
-IMAGE="registry.gitlab.com/csning1998/gitlab-ci-with-code-reviewer/reviewer:edge"
 MSG_FILE="$1"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 
-# commitlint resolves Git repository metadata from its container working directory (/repo).
-# Mounts the full repository root and projects the target commit message file into .git/
-# to satisfy commitlint's relative path resolution requirements during --edit execution.
-podman run --rm \
-    --security-opt label=disable \
-    -v "${REPO_ROOT}":/repo \
-    -v "$(realpath "${MSG_FILE}")":/repo/.git/COMMIT_EDITMSG_HOOK \
-    -w /repo \
-    "$IMAGE" \
-    commitlint --config /etc/commitlint/commitlint.config.cjs --edit .git/COMMIT_EDITMSG_HOOK
+IMAGE="${REVIEWER_IMAGE:-}"
+if [ -z "${IMAGE}" ]; then
+    origin="$(git remote get-url origin)"
+    case "${origin}" in
+        *://*)
+            authority_path="${origin#*://}"
+            host="${authority_path%%/*}"
+            host="${host##*@}"
+            host="${host%%:*}"
+            project_path="${authority_path#*/}"
+            ;;
+        *)
+            host="${origin#*@}"
+            host="${host%%:*}"
+            project_path="${origin#*:}"
+            ;;
+    esac
+    top_level_group="${project_path%%/*}"
+    reviewer_tag="$(sed -n 's|.*reviewer_image: .*/reviewer:\([A-Za-z0-9._-]*\).*|\1|p' "${REPO_ROOT}/.gitlab-ci.yml" | head -n 1)"
+    if [ -z "${reviewer_tag}" ]; then
+        echo "commit-msg: .gitlab-ci.yml declares no reviewer_image tag, set REVIEWER_IMAGE." >&2
+        exit 1
+    fi
+    IMAGE="registry.${host}/${top_level_group}/gitlab-ci-with-code-reviewer/reviewer:${reviewer_tag}"
+fi
+
+awk '/^# -+ >8 -+$/ { exit } { print }' "$MSG_FILE" \
+    | git stripspace --strip-comments \
+    | podman run --rm -i \
+        --network=none \
+        --cap-drop=ALL \
+        --security-opt no-new-privileges \
+        "$IMAGE" \
+        commitlint --config /etc/commitlint/commitlint.config.cjs

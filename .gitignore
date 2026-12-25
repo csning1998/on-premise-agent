@@ -68,3 +68,4 @@ vault/keys/
 # Only for recording by commit messages personally.
 merge-request.md
 temp-SPEC.md
+/pr-exec

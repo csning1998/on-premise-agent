@@ -298,4 +298,16 @@ This is a known upstream packaging defect, tracked at [microsoft/vscode-python#2
 
 ## Section 6. Terraform Static Analysis Exemptions
 
-The `iac-terraform` component supplies a `checkov_skip` list that exempts `CKV_TF_1`. This check requires the module `source` argument to include a commit hash. The `project-baseline` module is instead consumed from the GitLab Terraform Module Registry, where the revision is pinned by a separate `version` argument. Since a published registry version is immutable, the mutable-reference risk addressed by `CKV_TF_1` does not apply to this source form.
+The `iac-terraform` component supplies a `checkov_skip` list that exempts `CKV_TF_1`. This check requires the module `source` argument to include a commit hash. The `provisioner-gitlab-project` module is instead consumed from the GitLab Terraform Module Registry, where the revision is pinned by a separate `version` argument. Since a published registry version is immutable, the mutable-reference risk addressed by `CKV_TF_1` does not apply to this source form.
+
+## Section 7. Automated Code Review Lenses
+
+Merge requests invoke the `core@1.9.0` reviewer matrix declared in [`.gitlab-ci.yml`](.gitlab-ci.yml) and [`.gitlab/reviewer.yml`](.gitlab/reviewer.yml).
+
+| Slot / Lens                                              | Model           | Reasoning Tier   | Search | Prompt File                                  | Scope and Selection Criteria                                                                               |
+| -------------------------------------------------------- | --------------- | ---------------- | ------ | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `triage-gemini-helium-medium`, `triage-gemini-helium-high` | `gemini-helium` | `medium`, `high` | `false` | `.gitlab/code_review_guidelines/triage.md`   | High-signal single-file local defects, typos, missing null or error checks, and unreachable logic.         |
+| `correctness-gemini-4-neon-medium`, `correctness-gemini-4-neon-high` | `gemini-4-neon` | `medium`, `high` | `false` | `.gitlab/code_review_guidelines/correctness.md` | Cross-function semantics, concurrency, type contracts, resource lifecycle, and algorithmic correctness. |
+| `iac-ops-gemini-4-neon-medium`, `iac-ops-gemini-4-neon-high` | `gemini-4-neon` | `medium`, `high` | `true` | `.gitlab/code_review_guidelines/iac_ops.md`  | Terraform, Podman/container, and CI/CD state risks, idempotency, contracts, and DAG/`needs:` ordering.     |
+| `security-gemini-4-neon-medium`, `security-gemini-4-neon-high` | `gemini-4-neon` | `medium`, `high` | `true` | `.gitlab/code_review_guidelines/security.md` | Exploitable security defects, secret exposure, privilege escalation, injection, and trust-boundary issues. |
+| `security-gemini-4-carbon-high` (slot only, not enabled) | `gemini-4-carbon` | `high`         | `true` | `.gitlab/code_review_guidelines/security.md` | Reserved security escalation slot; add to `review_models` in `.gitlab-ci.yml` when deeper audit is needed. |

@@ -1,0 +1,86 @@
+---
+defaults:
+  max_tokens: 65536
+  timeout: 30m
+
+models:
+  triage-gemini-helium-medium:
+    provider: gemini
+    model: gemini-helium
+    google_search: false
+    reasoning_level: medium
+    prompt_file: .gitlab/code_review_guidelines/triage.md
+
+  triage-gemini-helium-high:
+    provider: gemini
+    model: gemini-helium
+    google_search: false
+    reasoning_level: high
+    prompt_file: .gitlab/code_review_guidelines/triage.md
+
+  correctness-gemini-4-neon-medium:
+    provider: gemini
+    model: gemini-4-neon
+    google_search: false
+    reasoning_level: medium
+    prompt_file: .gitlab/code_review_guidelines/correctness.md
+
+  correctness-gemini-4-neon-high:
+    provider: gemini
+    model: gemini-4-neon
+    google_search: false
+    reasoning_level: high
+    prompt_file: .gitlab/code_review_guidelines/correctness.md
+
+  iac-ops-gemini-4-neon-medium:
+    provider: gemini
+    model: gemini-4-neon
+    google_search: true
+    reasoning_level: medium
+    prompt_file: .gitlab/code_review_guidelines/iac_ops.md
+
+  iac-ops-gemini-4-neon-high:
+    provider: gemini
+    model: gemini-4-neon
+    google_search: true
+    reasoning_level: high
+    prompt_file: .gitlab/code_review_guidelines/iac_ops.md
+
+  security-gemini-4-neon-medium:
+    provider: gemini
+    model: gemini-4-neon
+    google_search: true
+    reasoning_level: medium
+    prompt_file: .gitlab/code_review_guidelines/security.md
+
+  security-gemini-4-neon-high:
+    provider: gemini
+    model: gemini-4-neon
+    google_search: true
+    reasoning_level: high
+    prompt_file: .gitlab/code_review_guidelines/security.md
+
+  # Uncomment and add to review_models when a cross-family review pass is needed:
+  # lens-cross-check:
+  #   provider: azure-openai
+  #   model: gpt-5.4-mini
+  #   max_tokens: 32768
+  #   prompt_file: .gitlab/code_review_guidelines/correctness.md
+
+  security-gemini-4-carbon-high:
+    provider: gemini
+    model: gemini-4-carbon
+    google_search: true
+    reasoning_level: high
+    prompt_file: .gitlab/code_review_guidelines/security.md
+
+slots:
+  triage-gemini-helium-medium: triage-gemini-helium-medium
+  triage-gemini-helium-high: triage-gemini-helium-high
+  correctness-gemini-4-neon-medium: correctness-gemini-4-neon-medium
+  correctness-gemini-4-neon-high: correctness-gemini-4-neon-high
+  iac-ops-gemini-4-neon-medium: iac-ops-gemini-4-neon-medium
+  iac-ops-gemini-4-neon-high: iac-ops-gemini-4-neon-high
+  security-gemini-4-neon-medium: security-gemini-4-neon-medium
+  security-gemini-4-neon-high: security-gemini-4-neon-high
+  security-gemini-4-carbon-high: security-gemini-4-carbon-high
